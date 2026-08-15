@@ -29,46 +29,66 @@ window.addEventListener("load", e => {
     changePageColor("default")
 })
 
-function preventGlobalDropDefaults() {
-    window.addEventListener('dragover', e => {
-        document.querySelector(".dragdrop").style.display = "none"
-        e.preventDefault()
-    }, false)
-
-    window.addEventListener('drop', e => {
-        document.querySelector(".dragdrop").style.display = "none"
-        e.preventDefault()
-    }, false)
-}
 
 let dragCounter = 0;
 let attachedFiles = []; // Array to store file objects
 
+function preventGlobalDropDefaults() {
+    window.addEventListener("dragover", e => {
+        e.preventDefault();
+    });
+
+    window.addEventListener("drop", e => {
+        e.preventDefault();
+    });
+}
+
 function setupDragAndDrop() {
-    var page = document.querySelector(".page")
-    var dragZone = page.querySelector(".dragdrop")
+    const page = document.querySelector(".page");
+    const dragZone = page.querySelector(".dragdrop");
 
-        ;['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-            page.addEventListener(eventName, preventDefaults, false)
-            document.body.addEventListener(eventName, preventDefaults, false)
-        })
+    page.addEventListener("dragenter", e => {
+        e.preventDefault();
 
-        ;['dragenter', 'dragover'].forEach(eventName => {
-            page.addEventListener(eventName, handleDragEnter, false)
-        })
+        dragCounter++;
 
-        ;['dragleave', 'drop'].forEach(eventName => {
-            page.addEventListener(eventName, handleDragLeave, false)
-        })
+        if (e.dataTransfer?.items?.length) {
+            dragZone.style.display = "flex";
+        }
+    });
 
-    page.addEventListener('drop', handleDrop, false)
+    page.addEventListener("dragover", e => {
+        e.preventDefault();
+
+        if (e.dataTransfer) {
+            e.dataTransfer.dropEffect = "copy";
+        }
+    });
+
+    page.addEventListener("dragleave", e => {
+        e.preventDefault();
+
+        dragCounter--;
+
+        if (dragCounter <= 0) {
+            dragCounter = 0;
+            dragZone.style.display = "none";
+        }
+    });
+
+    page.addEventListener("drop", e => {
+        e.preventDefault();
+
+        dragCounter = 0;
+        dragZone.style.display = "none";
+
+        const files = e.dataTransfer.files;
+
+        if (files.length > 0) {
+            handleFiles(files);
+        }
+    });
 }
-
-function preventDefaults(e) {
-    e.preventDefault()
-    e.stopPropagation()
-}
-
 function handleDragEnter(e) {
     if (e.dataTransfer && e.dataTransfer.types && e.dataTransfer.types.includes('Files')) {
         dragCounter++

@@ -4,11 +4,13 @@ import json
 import os
 from datetime import datetime, timedelta, timezone
 from firebase_admin import credentials, firestore
-from flask import Flask, jsonify, redirect, request, render_template
+from flask import Flask, jsonify, redirect, request, render_template, Response
 import firebase_admin
 from colorama import init, Fore, Back
 import base64
 import requests
+from werkzeug.utils import secure_filename
+from urllib.parse import quote
 
 init(autoreset=True)
 
@@ -75,7 +77,7 @@ def getPostsFromDB(amt=10, start=0, recent=False):
         for comment in comments:
             messagetext = (
                 messagetext[:comment["comment_start"]] +
-                f'<span class="comment-highlight" text="{escapeCommentText(comment.get("text",""))}">' +
+                f'<span class="comment-highlight" text="{escapeCommentText(comment.get("text", ""))}">' +
                 messagetext[comment["comment_start"]:comment["comment_end"]] +
                 "</span>" +
                 messagetext[comment["comment_end"]:]
@@ -155,6 +157,7 @@ def getMedia(key):
     includefilename = request.args.get("filename") == "true"
     mediainfo = db.collection("files").document(key).get().to_dict()
     mimetype = mediainfo.get("mimetype", "application/octet-stream")
+    print("MIME:", repr(mimetype))
     filelink = mediainfo["catbox_link"]
     try:
         headers = {"User-Agent": "Mozilla/5.0"}
@@ -164,10 +167,19 @@ def getMedia(key):
         print(f"Error fetching file: {e}")
         return {"message": "File not found or connection error"}, 404
     decrypted = decrypt(response.content)
-    headers = {'Content-Type': mimetype}
+    resp = Response(decrypted, status=200, mimetype=mimetype)
     if includefilename:
-        headers['Content-Disposition'] = f'attachment; filename="{mediainfo["filename"]}"'
-    return decrypted, 200, headers
+        filename = mediainfo["filename"].strip()
+        filename = secure_filename(filename)
+        print(f"Serving file with filename: [{filename}]")
+
+        resp.headers[
+            "Content-Disposition"] = f'attachment; filename="test.jpg"'
+    print("test printing headers:")
+    print(resp.headers)
+    for key, value in resp.headers.items():
+        print(f"{repr(key)} = {repr(value)}")
+    return resp
 
 
 @app.route("/api/v1/filedata/<key>")

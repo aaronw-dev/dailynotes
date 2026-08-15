@@ -174,7 +174,7 @@ def getMedia(key):
         print(f"Serving file with filename: [{filename}]")
 
         resp.headers[
-            "Content-Disposition"] = f'attachment; filename="test.jpg"'
+            "Content-Disposition"] = f'attachment; filename="{quote(filename)}.jpg"'
     print("test printing headers:")
     print(resp.headers)
     for key, value in resp.headers.items():

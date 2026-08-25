@@ -1,3 +1,5 @@
+from flask import send_file
+from io import BytesIO
 import random
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 import json
@@ -152,34 +154,39 @@ def loginendpoint():
 
 @app.route("/encryptedmedia/<key>")
 def getMedia(key):
-    if (password != request.cookies.get("auth_pw")):
+    if password != request.cookies.get("auth_pw"):
         return redirect("/login")
+
     includefilename = request.args.get("filename") == "true"
+
     mediainfo = db.collection("files").document(key).get().to_dict()
     mimetype = mediainfo.get("mimetype", "application/octet-stream")
-    print("MIME:", repr(mimetype))
+
     filelink = mediainfo["catbox_link"]
+
     try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        response = requests.get(filelink, headers=headers)
+        response = requests.get(
+            filelink,
+            headers={"User-Agent": "Mozilla/5.0"}
+        )
         response.raise_for_status()
     except requests.exceptions.RequestException as e:
         print(f"Error fetching file: {e}")
         return {"message": "File not found or connection error"}, 404
-    decrypted = decrypt(response.content)
-    resp = Response(decrypted, status=200, mimetype=mimetype)
-    if includefilename:
-        filename = mediainfo["filename"].strip()
-        filename = secure_filename(filename)
-        print(f"Serving file with filename: [{filename}]")
 
-        resp.headers[
-            "Content-Disposition"] = f'attachment; filename="{quote(filename)}"'
-    print("test printing headers:")
-    print(resp.headers)
-    for key, value in resp.headers.items():
-        print(f"{repr(key)} = {repr(value)}")
-    return resp
+    decrypted = decrypt(response.content)
+
+    if includefilename:
+        filename = secure_filename(mediainfo["filename"].strip())
+
+        return send_file(
+            BytesIO(decrypted),
+            mimetype=mimetype,
+            as_attachment=True,
+            download_name=filename
+        )
+
+    return Response(decrypted, mimetype=mimetype)
 
 
 @app.route("/api/v1/filedata/<key>")

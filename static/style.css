@@ -184,6 +184,26 @@ body {
     filter: drop-shadow(6px 7px 0px #555555);
 }
 
+.write-link {
+    display: block;
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    padding: 7px;
+    margin: 0;
+    box-sizing: border-box;
+
+    background-color: #fff8b3;
+    border: 2px solid #e6d96e;
+    border-radius: 10px;
+}
+
+.write-link img {
+    width: 100%;
+}
+
 .button-row {
     margin-top: 0.85em;
     display: flex;

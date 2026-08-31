@@ -12,7 +12,7 @@
 </head>
 
 <body>
-    <img src="/static/logo/stickyheart-128.png" class="corner-icon">
+    <a href="/"><img src="/static/logo/stickyheart-128.png" class="corner-icon"></a>
     <div class="page" style="width:700px;">
         <div class="dragdrop" style="display:none;">
             Drop your file here to attach it!
@@ -22,9 +22,13 @@
             placeholder="Write anything..." rows="1"></textarea>
         <div class="media-gallery"></div>
         <div class="button-row">
+            <input hidden onchange="handleAttach(event)" type="file" title="Attach File" id="fileselector">
+            <button onclick="document.querySelector('#fileselector').click()">
+                <img src="/static/icons/attach.svg">
+            </button>
             <div class="color-select">
             </div>
-            <button onclick="postMessage()" title="Post">
+            <button onclick="postMessage()" title="Post" id="postbutton">
                 <img src="/static/icons/send-dark.svg">
             </button>
         </div>

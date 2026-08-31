@@ -117,6 +117,13 @@ function handleDrop(e) {
     }
 }
 
+function handleAttach(e) {
+    let files = e.target.files
+    if (files.length > 0) {
+        handleFiles(files)
+    }
+}
+
 function handleFiles(files) {
     console.log("Files dropped:", files)
     Array.from(files).forEach(file => {
@@ -183,9 +190,11 @@ function changePageColor(color) {
     }
 }
 async function postMessage() {
+    let postButton = document.querySelector("#postbutton")
     let textarea = document.querySelector('.page > textarea');
     let content = textarea.value.trim();
     if (content) {
+        postButton.disabled = true;
         let uploadedMedia = [];
 
         // Upload all attached files
@@ -198,6 +207,7 @@ async function postMessage() {
                 } catch (error) {
                     console.error('Error uploading file:', error);
                     alert(`Error uploading ${file.name}`);
+                    postButton.disabled = false;
                     return; // Stop if any upload fails
                 }
             }
@@ -229,6 +239,7 @@ async function postMessage() {
                 console.error('Error:', error);
                 alert('Error posting message.');
             });
+        postButton.disabled = false;
     }
 }
 
@@ -245,5 +256,5 @@ async function uploadFile(file) {
         throw new Error(`Upload failed: ${response.status}`);
     }
 
-    return await response.json(); // Should return {url: "...", filename: "..."}
+    return await response.json();
 }
